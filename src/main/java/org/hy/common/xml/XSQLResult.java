@@ -236,6 +236,7 @@ public final class XSQLResult implements Cloneable
         v_Clone.setCfill(       this.getCfill());
         v_Clone.setFillEvent(   this.getFillEvent());
         v_Clone.setRelationKeys(this.getRelationKeys());
+        v_Clone.setCstyle(v_Clone.cstyle.getStyle());
         
         return v_Clone;
     }

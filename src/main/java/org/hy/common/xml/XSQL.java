@@ -137,6 +137,7 @@ import org.hy.common.xml.plugins.XRule;
  *                                添加：对外提删除克隆生成的分页对象
  *              v25.0 2026-04-10  添加：实现深度克隆方法
  *              v26.0 2026-09-15  优化：克隆XID时，用原对象XID+新对象的UUID组合成
+ *              v26.1 2026-11-25  修正：克隆时，对DBSQL中属性的深层克隆
  */
 /*
  * 游标类型的说明
@@ -466,6 +467,13 @@ public final class XSQL implements Comparable<XSQL> ,XJavaID ,Cloneable
                 v_Clone.setDataSourceGroup(v_DataSourceGroup);
             }
         }
+        
+        v_Clone.getContent().setDefaultNull(      this.getContent().isDefaultNull());
+        v_Clone.getContent().setDefaultDB(        this.getContent().isDefaultDB());
+        v_Clone.getContent().setSafeCheck(        this.getContent().isSafeCheck());
+        v_Clone.getContent().setKeyReplace(       this.getContent().isKeyReplace());
+        v_Clone.getContent().setNotKeyReplaceSet( this.getContent().getNotKeyReplaceSet());
+        v_Clone.getContent().setNotPlaceholderSet(this.getContent().getNotPlaceholderSet());
         
         v_Clone.setDomain(             this.getDomain());              // 不深度克隆，而是采用引用的方式
         v_Clone.setContent(            this.getContent().getSqlText());
