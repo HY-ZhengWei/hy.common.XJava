@@ -103,6 +103,7 @@ import net.minidev.json.parser.JSONParser;
  *              2026-06-07  V11.1 添加：所有Setter返回自己
  *              2026-08-21  V12.0 添加：多级数组嵌套时生成对象结构。如：[[1,2] ,[3,4]] 转为 List<List>
  *                                                         如：[{"n":[1,2]} ,{"n":[3,4]}] 转为 List<Map<String ,List>>
+ *              2026-12-05  V13.0 添加：Json转Java时，截取的子级Json，支持简单化的面向对象
  */
 public final class XJSON
 {
@@ -1123,7 +1124,7 @@ public final class XJSON
      * 将JSON字符串中的某个JSONKey解释成Java实例对象
      * 
      * @param i_JSONString
-     * @param i_JSONKey
+     * @param i_JSONKey      支持简单级的面向对象，用英文点分隔，xxx.yyy.zzz
      * @param i_Class
      * @return
      */
@@ -1157,7 +1158,25 @@ public final class XJSON
             if ( v_ParserRet instanceof JSONObject )
             {
                 v_JSONRoot = new XJSONObject((JSONObject) v_ParserRet);
-                v_Object   = v_JSONRoot.get(i_JSONKey);
+                
+                XJSONObject v_JSONSupper = v_JSONRoot;
+                String []   v_JSONKeys   = i_JSONKey.split("\\.");
+                for (String v_JSONKey : v_JSONKeys)
+                {
+                    v_Object = v_JSONSupper.get(v_JSONKey);
+                    if ( v_Object.getClass() == JSONObject.class )
+                    {
+                        v_JSONSupper = new XJSONObject((JSONObject) v_Object);
+                    }
+                    else if ( v_Object.getClass() == XJSONObject.class )
+                    {
+                        v_JSONSupper = (XJSONObject) v_Object;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
             }
             // 支持以 [] 开头的 JSON
             else if ( v_ParserRet instanceof List )
@@ -1167,7 +1186,25 @@ public final class XJSON
                 for (JSONObject v_Item : v_ParserRetArr)
                 {
                     v_JSONRoot = new XJSONObject((JSONObject) v_Item);
-                    v_Object   = v_JSONRoot.get(i_JSONKey);
+                    
+                    XJSONObject v_JSONSupper = v_JSONRoot;
+                    String []   v_JSONKeys   = i_JSONKey.split("\\.");
+                    for (String v_JSONKey : v_JSONKeys)
+                    {
+                        v_Object = v_JSONSupper.get(v_JSONKey);
+                        if ( v_Object.getClass() == JSONObject.class )
+                        {
+                            v_JSONSupper = new XJSONObject((JSONObject) v_Object);
+                        }
+                        else if ( v_Object.getClass() == XJSONObject.class )
+                        {
+                            v_JSONSupper = (XJSONObject) v_Object;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
                     
                     if ( v_Object == null )
                     {
